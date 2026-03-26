@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Microgrid Control Portal</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background: #f4f4f9; }
+        .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .status-online { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Microgrid System Monitoring</h1>
+    
+    <div id="form">
+        <h3>Add New Resource</h3>
+        <input type="text" id="name" placeholder="Name (e.g. Wind Turbine B)">
+        <select id="type">
+            <option value="Solar">Solar</option>
+            <option value="Wind">Wind</option>
+            <option value="Battery">Battery</option>
+        </select>
+        <input type="number" id="power" placeholder="Power (kW)">
+        <button onclick="addDevice()">Add Device</button>
+    </div>
+
+    <hr>
+    <div id="device-list"></div>
+
+    <script>
+        async function loadDevices() {
+            const res = await fetch('/api/devices');
+            const data = await res.json();
+            const container = document.getElementById('device-list');
+            container.innerHTML = '<h3>Active Devices</h3>';
+            data.forEach(d => {
+                container.innerHTML += `
+                    <div class="card">
+                        <strong>${d.name}</strong> (${d.type})<br>
+                        Generation: ${d.power} kW | Status: <span class="status-online">${d.status}</span>
+                    </div>`;
+            });
+        }
+
+        async function addDevice() {
+            const device = {
+                name: document.getElementById('name').value,
+                type: document.getElementById('type').value,
+                power: parseFloat(document.getElementById('power').value),
+                status: "Online"
+            };
+            await fetch('/api/devices', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(device)
+            });
+            loadDevices();
+        }
+
+        loadDevices();
+    </script>
+</body>
+</html>
